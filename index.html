@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeamTask Manager - Управление задачами команды</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Экран авторизации -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1><i class="fas fa-users"></i> TeamTask Manager</h1>
+                <p class="auth-subtitle">Система управления задачами для команд</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Вход</button>
+                <button class="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+            
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-username"><i class="fas fa-user"></i> Логин</label>
+                    <input type="text" id="login-username" placeholder="Введите ваш логин" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password"><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" id="login-password" placeholder="Введите ваш пароль" required>
+                </div>
+                
+                <div class="form-group remember-group">
+                    <input type="checkbox" id="remember-me">
+                    <label for="remember-me">Запомнить меня</label>
+                </div>
+                
+                <button type="submit" class="auth-btn">
+                    <i class="fas fa-sign-in-alt"></i> Войти в систему
+                </button>
+                
+                <div class="demo-accounts">
+                    <p>Демо-аккаунты:</p>
+                    <div class="demo-account">
+                        <strong>TeamLeader:</strong> admin / admin123
+                    </div>
+                    <div class="demo-account">
+                        <strong>Developer:</strong> dev / dev123
+                    </div>
+                </div>
+            </form>
+            
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="register-username"><i class="fas fa-user"></i> Логин</label>
+                    <input type="text" id="register-username" placeholder="Придумайте логин" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password"><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" id="register-password" placeholder="Придумайте пароль" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-role"><i class="fas fa-user-tag"></i> Роль</label>
+                    <select id="register-role">
+                        <option value="developer">Developer</option>
+                        <option value="teamleader">Team Leader</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-email"><i class="fas fa-envelope"></i> Email (опционально)</label>
+                    <input type="email" id="register-email" placeholder="email@example.com">
+                </div>
+                
+                <button type="submit" class="auth-btn">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основное приложение (скрыто до авторизации) -->
+    <div id="app" class="app-container" style="display: none;">
+        <!-- Шапка с информацией о пользователе -->
+        <header class="app-header">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <h2 id="current-username">Пользователь</h2>
+                    <span class="user-role" id="current-role">Developer</span>
+                </div>
+            </div>
+            
+            <div class="app-title">
+                <h1><i class="fas fa-tasks"></i> TeamTask Manager</h1>
+                <p id="current-date"></p>
+            </div>
+            
+            <button id="logout-btn" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Выйти
+            </button>
+        </header>
+
+        <!-- Основной контент -->
+        <div class="main-content">
+            <!-- Левая панель - создание задачи и фильтры -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-plus-circle"></i> Новая задача</h3>
+                    
+                    <div class="form-group">
+                        <label for="task-title">Название задачи</label>
+                        <input type="text" id="task-title" placeholder="Что нужно сделать?">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-description">Описание</label>
+                        <textarea id="task-description" placeholder="Подробное описание задачи..." rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="task-priority"><i class="fas fa-flag"></i> Приоритет</label>
+                            <select id="task-priority">
+                                <option value="low">Низкий</option>
+                                <option value="medium">Средний</option>
+                                <option value="high">Высокий</option>
+                                <option value="critical">Критический</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="task-assignee"><i class="fas fa-user-check"></i> Назначить</label>
+                            <select id="task-assignee">
+                                <option value="">Не назначено</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-tags"><i class="fas fa-tags"></i> Метки (через запятую)</label>
+                        <input type="text" id="task-tags" placeholder="bug, frontend, urgent">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-deadline"><i class="fas fa-calendar-alt"></i> Дедлайн</label>
+                        <input type="date" id="task-deadline">
+                    </div>
+                    
+                    <button id="create-task-btn" class="btn-primary">
+                        <i class="fas fa-plus"></i> Создать задачу
+                    </button>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-filter"></i> Фильтры</h3>
+                    
+                    <div class="filter-group">
+                        <button class="filter-btn active" data-filter="all">
+                            <i class="fas fa-list"></i> Все задачи
+                        </button>
+                        <button class="filter-btn" data-filter="my">
+                            <i class="fas fa-user"></i> Мои задачи
+                        </button>
+                        <button class="filter-btn" data-filter="active">
+                            <i class="fas fa-clock"></i> Активные
+                        </button>
+                        <button class="filter-btn" data-filter="completed">
+                            <i class="fas fa-check"></i> Выполненные
+                        </button>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>По приоритету:</h4>
+                        <div class="priority-filters">
+                            <label class="priority-filter">
+                                <input type="checkbox" value="critical" checked> Критический
+                            </label>
+                            <label class="priority-filter">
+                                <input type="checkbox" value="high" checked> Высокий
+                            </label>
+                            <label class="priority-filter">
+                                <input type="checkbox" value="medium" checked> Средний
+                            </label>
+                            <label class="priority-filter">
+                                <input type="checkbox" value="low" checked> Низкий
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-chart-bar"></i> Статистика команды</h3>
+                    <div class="team-stats">
+                        <div class="team-stat">
+                            <span class="stat-value" id="stat-total">0</span>
+                            <span class="stat-label">Всего задач</span>
+                        </div>
+                        <div class="team-stat">
+                            <span class="stat-value" id="stat-inprogress">0</span>
+                            <span class="stat-label">В работе</span>
+                        </div>
+                        <div class="team-stat">
+                            <span class="stat-value" id="stat-completed">0</span>
+                            <span class="stat-label">Выполнено</span>
+                        </div>
+                        <div class="team-stat">
+                            <span class="stat-value" id="stat-overdue">0</span>
+                            <span class="stat-label">Просрочено</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Основная область - список задач -->
+            <main class="content-area">
+                <div class="content-header">
+                    <h2 id="current-filter-title">Все задачи</h2>
+                    <div class="content-actions">
+                        <button id="export-btn" class="btn-secondary">
+                            <i class="fas fa-download"></i> Экспорт
+                        </button>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="task-search" placeholder="Поиск задач...">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tasks-container">
+                    <div id="task-list">
+                        <!-- Задачи будут добавляться здесь -->
+                    </div>
+                    
+                    <div id="empty-state" class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>Задачи не найдены</h3>
+                        <p>Создайте новую задачу или измените фильтры</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Модальное окно для просмотра/редактирования задачи -->
+        <div id="task-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-task-title">Название задачи</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="task-details">
+                        <div class="task-meta">
+                            <div class="task-meta-item">
+                                <span class="meta-label">Статус:</span>
+                                <span id="modal-task-status" class="task-status">В работе</span>
+                            </div>
+                            <div class="task-meta-item">
+                                <span class="meta-label">Приоритет:</span>
+                                <span id="modal-task-priority" class="priority-badge low">Низкий</span>
+                            </div>
+                            <div class="task-meta-item">
+                                <span class="meta-label">Создал:</span>
+                                <span id="modal-task-creator">Администратор</span>
+                            </div>
+                            <div class="task-meta-item">
+                                <span class="meta-label">Назначена:</span>
+                                <span id="modal-task-assignee">Не назначена</span>
+                            </div>
+                            <div class="task-meta-item">
+                                <span class="meta-label">Дедлайн:</span>
+                                <span id="modal-task-deadline">Не установлен</span>
+                            </div>
+                            <div class="task-meta-item">
+                                <span class="meta-label">Создана:</span>
+                                <span id="modal-task-created">01.01.2023</span>
+                            </div>
+                        </div>
+                        
+                        <div class="task-description-section">
+                            <h4><i class="fas fa-align-left"></i> Описание</h4>
+                            <div id="modal-task-description" class="task-description">
+                                Описание задачи...
+                            </div>
+                            <div id="task-tags-container" class="task-tags">
+                                <!-- Теги будут добавляться здесь -->
+                            </div>
+                        </div>
+                        
+                        <!-- Прогресс выполнения (для Developer) -->
+                        <div class="task-progress-section">
+                            <h4><i class="fas fa-chart-line"></i> Прогресс выполнения</h4>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                                <span id="progress-text" class="progress-text">0%</span>
+                            </div>
+                            <div class="progress-controls" id="progress-controls">
+                                <input type="range" id="progress-slider" min="0" max="100" value="0">
+                                <button id="set-progress-btn" class="btn-small">
+                                    <i class="fas fa-check"></i> Установить
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Комментарии -->
+                        <div class="task-comments-section">
+                            <h4><i class="fas fa-comments"></i> Комментарии (<span id="comments-count">0</span>)</h4>
+                            <div id="comments-list" class="comments-list">
+                                <!-- Комментарии будут добавляться здесь -->
+                            </div>
+                            
+                            <div class="comment-form">
+                                <textarea id="new-comment" placeholder="Добавить комментарий..." rows="2"></textarea>
+                                <button id="add-comment-btn" class="btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Отправить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Кнопки действий (зависят от роли) -->
+                    <div class="modal-actions" id="modal-actions">
+                        <!-- Кнопки будут добавляться динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Уведомления -->
+        <div id="notification" class="notification">
+            <div class="notification-content">
+                <i class="fas fa-check-circle notification-icon"></i>
+                <span id="notification-text"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
